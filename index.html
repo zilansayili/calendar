@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>2026 Verimlilik Takvimi</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background: #f4f4f4;
+        }
+
+        .calendar-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .ay-kutusu {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .gün-izgarasi {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .gün-kutusu {
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .yuvarlak-kutusu {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            margin-top: 3px;
+            border: 1px solid #999;
+        }
+
+        .yuvarlak-kutusu.green {
+            background: #4CAF50;
+        }
+
+        .yuvarlak-kutusu.red {
+            background: #f44336;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📅 2026 Verimlilik Takvimim</h1>
+    <div id="calendar" class="calendar-container"></div>
+
+    <script>
+        const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+        //htmldeki verimlilik takvimi başlığının altındaki dive yerleştirmek amacıyla ordaki div elementini çağırdım.
+        const takvimKapsayici = document.getElementById("calendar");
+
+        const eskiVeriler = JSON.parse(localStorage.getItem("verimlilikTakvimi")) || {};
+        //her bir ay için aynı şeyi uygulamak amacıyla döngü kurdum.
+        months.forEach((ayIsmi, ayIndeksi) => {
+            const ayDivi = document.createElement("div");
+            ayDivi.className = "ay-kutusu";
+            ayDivi.innerHTML = `
+             <h3>
+                ${ayIsmi}
+                <span id="yuzde-${ayIndeksi}">(%0)</span>
+             </h3>
+            `;
+
+            const günGridi = document.createElement("div");
+            günGridi.className = "gün-izgarasi";
+
+            let gün_sayisi = new Date(2026, ayIndeksi + 1, 0).getDate();
+
+            for (let gün = 1; gün <= gün_sayisi; gün++) {
+                const günDivi = document.createElement("div");
+                günDivi.className = "gün-kutusu";
+                günDivi.innerText = gün;
+
+                //her bir gün için yuvarlak oluşturacağız
+                const yuvarlak = document.createElement("div");
+                yuvarlak.className = "yuvarlak-kutusu";
+                yuvarlak.id = `gün-${ayIndeksi}-${gün}`;
+                if (eskiVeriler && eskiVeriler[yuvarlak.id]) {
+                    yuvarlak.classList.add(eskiVeriler[yuvarlak.id]);
+                }
+
+                //buraya yuvarlak rengi için dinamik bir olay lazım
+                yuvarlak.addEventListener("click", () => {
+                    //yeşilse kırmızı yap
+                    if (yuvarlak.classList.contains("green")) {
+                        yuvarlak.classList.remove("green");
+                        yuvarlak.classList.add("red");
+                    }
+                    //kırmızıysa temizle griye dönsün
+                    else if (yuvarlak.classList.contains("red")) {
+                        yuvarlak.classList.remove("red");
+                    }
+                    //zaten griyse yeşil yap
+                    else {
+                        yuvarlak.classList.add("green");
+                    }
+
+                    verileriKaydet();
+                    yuzdeyiGuncelle(ayIndeksi);
+
+                });
+                //yuvarlağı gün kutusunun içiinr koydum.
+                //gün kutusunu gün gridine koydum
+                günDivi.appendChild(yuvarlak);
+                günGridi.appendChild(günDivi)
+
+
+            };
+            //gün gridini ay divine koydum.
+            //ayı divini artık takvimin parçası haline getirdim.
+            ayDivi.appendChild(günGridi);
+            takvimKapsayici.appendChild(ayDivi); //bu kısım HTML'deki ana taşıyıcı ve ben buraya ekleme yapıyorum
+
+            yuzdeyiGuncelle(ayIndeksi);
+        });
+
+        function verileriKaydet() {
+            const tumYuvarlaklar = document.querySelectorAll(".yuvarlak-kutusu");
+            const veriler = {};
+
+            tumYuvarlaklar.forEach(y => {
+                if (y.classList.contains("green")) {
+                    veriler[y.id] = "green";
+                }
+                else if (y.classList.contains("red")) {
+                    veriler[y.id] = "red";
+                }
+            });
+
+            localStorage.setItem("verimlilikTakvimi", JSON.stringify(veriler));
+        }
+
+        function yuzdeyiGuncelle(ayIndeksi) {
+            const ay_kutusu_bul = document.querySelectorAll('.ay-kutusu')[ayIndeksi];
+            const yesil_sayisi = ay_kutusu_bul.querySelectorAll('.green').length
+            const toplam_gün = new Date(2026, ayIndeksi + 1, 0).getDate();
+            let sonuc = ((yesil_sayisi) / toplam_gün) * 100
+
+            const yuzde_kutusu = document.getElementById(`yuzde-${ayIndeksi}`);
+            yuzde_kutusu.innerText = "(% " + Math.round(sonuc) + ")";
+        }
+
+
+
+
+
+
+
+
+    </script>
+</body>
+
+</html>
